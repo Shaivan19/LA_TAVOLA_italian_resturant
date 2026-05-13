@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
-import Scene3D from "@/components/Scene3D";
-import RoomScene from "@/components/RoomScene";
 import RomanNumeral from "@/components/shared/RomanNumeral";
-import { interiorPhotos, interiorOverlays } from "@/data/photos";
+import { interiorPhotos, interiorOverlays, ambienteHeroPhoto } from "@/data/photos";
 
 export default function Ambiente() {
   const [lightbox, setLightbox] = useState<string | null>(null);
@@ -40,49 +38,81 @@ export default function Ambiente() {
           </p>
         </motion.div>
 
+        {/* Featured wide photo */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.9, delay: 0.1 }}
+          className="mt-14 md:mt-16 relative overflow-hidden rounded-sm group cursor-zoom-in"
+          onClick={() => setLightbox(ambienteHeroPhoto)}
+        >
+          <img
+            src={ambienteHeroPhoto}
+            alt="La Tavola dining room"
+            loading="lazy"
+            className="w-full h-[44vh] md:h-[64vh] object-cover transition-transform duration-[1500ms] group-hover:scale-[1.04]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-espresso/55 via-transparent to-transparent" />
+          <div className="absolute bottom-0 left-0 right-0 p-8 md:p-12 text-cream">
+            <p className="font-cinzel text-gold text-[10px] tracking-[0.5em] uppercase mb-3">
+              Via Montenapoleone · Milano
+            </p>
+            <h3
+              className="font-cormorant italic"
+              style={{ fontSize: "clamp(32px, 4vw, 52px)", lineHeight: 1.05 }}
+            >
+              A nineteenth-century palazzo,<br />candle-bright at every table.
+            </h3>
+          </div>
+        </motion.div>
+
         {/* Masonry */}
         <div
-          className="mt-14 md:mt-20"
+          className="mt-12 md:mt-16 columns-1 md:columns-2 lg:columns-3"
           style={{ columnGap: "12px" }}
           data-testid="ambiente-masonry"
         >
-          <div className="md:hidden columns-1" style={{ columnGap: 12 }}>
-            <Grid items={interiorPhotos} overlays={interiorOverlays} setLightbox={setLightbox} />
-          </div>
-          <div className="hidden md:block lg:hidden columns-2" style={{ columnGap: 12 }}>
-            <Grid items={interiorPhotos} overlays={interiorOverlays} setLightbox={setLightbox} />
-          </div>
-          <div className="hidden lg:block columns-3" style={{ columnGap: 12 }}>
-            <Grid items={interiorPhotos} overlays={interiorOverlays} setLightbox={setLightbox} />
-          </div>
+          {interiorPhotos.map((src, i) => (
+            <motion.figure
+              key={i}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.7, delay: (i % 4) * 0.08 }}
+              className="relative mb-3 break-inside-avoid overflow-hidden rounded-sm group cursor-zoom-in"
+              onClick={() => setLightbox(src)}
+              data-testid={`ambiente-photo-${i}`}
+            >
+              <img
+                src={src}
+                loading="lazy"
+                alt={interiorOverlays[i % interiorOverlays.length]}
+                className="w-full h-auto block transition-transform duration-700 group-hover:scale-105"
+              />
+              <figcaption className="absolute inset-0 bg-espresso/70 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-5">
+                <span className="font-fell italic text-cream text-[20px] md:text-[22px]">
+                  {interiorOverlays[i % interiorOverlays.length]}
+                </span>
+              </figcaption>
+            </motion.figure>
+          ))}
         </div>
 
-        {/* 3D Room — desktop only */}
-        <div className="hidden md:block mt-24 rounded-2xl overflow-hidden border border-gold/25" style={{ height: "65vh" }}>
-          <Scene3D
-            camera={{ position: [0, 1.3, 4], fov: 55 }}
-            frameloop="always"
-            fallbackColor="#1C0E05"
-          >
-            <RoomScene />
-          </Scene3D>
-        </div>
-
-        {/* Mobile fallback photo */}
-        <div className="md:hidden mt-16 rounded-2xl overflow-hidden border border-gold/25 aspect-[4/3]">
-          <img
-            src={interiorPhotos[3]}
-            alt="La Tavola dining room"
-            loading="lazy"
-            className="w-full h-full object-cover sepia-soft"
-          />
-        </div>
-
-        <div className="mt-16 md:mt-20 grid md:grid-cols-3 gap-10 md:gap-14">
+        <div className="mt-16 md:mt-20 grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-14">
           {[
-            { t: "The Space", d: ["A 19th-century palazzo on Via Montenapoleone.", "Beamed ceilings, walnut floors, candles in copper."] },
-            { t: "The Light", d: ["Warm as a Tuscan evening.", "Candle-bright at every table — the rest is shadow."] },
-            { t: "The Sound", d: ["Vinyl from Milano in the soft hours.", "Quiet enough to hear the espresso pour."] },
+            {
+              t: "The Space",
+              d: ["A 19th-century palazzo on Via Montenapoleone.", "Beamed ceilings, walnut floors, candles in copper."],
+            },
+            {
+              t: "The Light",
+              d: ["Warm as a Tuscan evening.", "Candle-bright at every table — the rest is shadow."],
+            },
+            {
+              t: "The Sound",
+              d: ["Vinyl from Milano in the soft hours.", "Quiet enough to hear the espresso pour."],
+            },
           ].map((c, i) => (
             <motion.div
               key={i}
@@ -99,7 +129,10 @@ export default function Ambiente() {
               </h4>
               <div className="w-10 h-px bg-gold/40 mb-4" />
               {c.d.map((line, j) => (
-                <p key={j} className="font-cormorant text-espresso/75 text-[17px] md:text-[18px] leading-relaxed">
+                <p
+                  key={j}
+                  className="font-cormorant text-espresso/75 text-[17px] md:text-[18px] leading-relaxed"
+                >
                   {line}
                 </p>
               ))}
@@ -131,50 +164,11 @@ export default function Ambiente() {
               animate={{ scale: 1 }}
               src={lightbox}
               alt="Restaurant interior"
-              className="max-w-[90vw] max-h-[88vh] object-contain rounded-lg"
+              className="max-w-[90vw] max-h-[88vh] object-contain rounded-sm"
             />
           </motion.div>
         )}
       </AnimatePresence>
     </section>
-  );
-}
-
-function Grid({
-  items,
-  overlays,
-  setLightbox,
-}: {
-  items: string[];
-  overlays: string[];
-  setLightbox: (s: string | null) => void;
-}) {
-  return (
-    <>
-      {items.map((src, i) => (
-        <motion.figure
-          key={i}
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.7, delay: (i % 4) * 0.08 }}
-          className="relative mb-3 break-inside-avoid overflow-hidden rounded-lg group cursor-zoom-in"
-          onClick={() => setLightbox(src)}
-          data-testid={`ambiente-photo-${i}`}
-        >
-          <img
-            src={src}
-            loading="lazy"
-            alt={overlays[i % overlays.length]}
-            className="w-full h-auto block transition-transform duration-700 group-hover:scale-105"
-          />
-          <figcaption className="absolute inset-0 bg-espresso/70 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-5">
-            <span className="font-fell italic text-cream text-[20px] md:text-[22px]">
-              {overlays[i % overlays.length]}
-            </span>
-          </figcaption>
-        </motion.figure>
-      ))}
-    </>
   );
 }

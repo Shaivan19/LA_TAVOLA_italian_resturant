@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import Scene3D from "@/components/Scene3D";
-import DishScene from "@/components/DishMeshes";
 import WavyDivider from "@/components/shared/WavyDivider";
 import { dishes, type Dish } from "@/data/dishes";
+import { dishPhotos } from "@/data/photos";
 import DishModal from "@/components/DishModal";
 
 export default function Menu() {
@@ -11,7 +10,7 @@ export default function Menu() {
   const [paused, setPaused] = useState(false);
   const [openDish, setOpenDish] = useState<Dish | null>(null);
 
-  // Auto-scroll with seamless loop using duplicated cards
+  // Seamless auto-scroll
   useEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
@@ -19,8 +18,7 @@ export default function Menu() {
     let pos = 0;
     const tick = () => {
       if (!paused && el) {
-        pos += 0.6;
-        // Half because we render the array twice
+        pos += 0.55;
         const half = el.scrollWidth / 2;
         if (pos >= half) pos = 0;
         el.scrollLeft = pos;
@@ -78,37 +76,34 @@ export default function Menu() {
           <motion.button
             key={`${d.id}-${i}`}
             onClick={() => setOpenDish(d)}
-            whileHover={{ scale: 1.03 }}
-            transition={{ duration: 0.35 }}
+            whileHover={{ y: -4 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             data-testid={`dish-card-${d.id}`}
-            className="group relative shrink-0 w-[300px] md:w-[340px] rounded-2xl overflow-hidden text-left"
-            style={{
-              height: 500,
-              background: "#1C1208",
-              border: "1px solid #C9953C",
-              boxShadow: "0 0 0 rgba(201,149,60,0)",
-            }}
+            className="group relative shrink-0 w-[300px] md:w-[340px] rounded-2xl overflow-hidden text-left bg-espresso border border-gold/40 hover:border-gold transition-colors duration-500 hover:shadow-[0_18px_50px_-12px_rgba(201,149,60,0.45)]"
+            style={{ height: 500 }}
           >
-            <div className="absolute inset-0 transition-shadow duration-500 group-hover:shadow-[0_0_28px_rgba(201,149,60,0.35)] pointer-events-none rounded-2xl" />
-            <div className="h-[260px] w-full">
-              <Scene3D
-                camera={{ position: [0, 1.4, 3.4], fov: 50 }}
-                frameloop="always"
-                fallbackColor="#1C1208"
-              >
-                <DishScene id={d.id} />
-              </Scene3D>
-            </div>
-            <div className="px-6 pt-5 pb-6 flex flex-col gap-2.5 text-cream">
-              <p className="font-jost text-gold text-[10.5px] tracking-[0.35em] uppercase">
+            <div className="relative h-[300px] w-full overflow-hidden bg-espresso">
+              <img
+                src={dishPhotos[d.id][0]}
+                alt={d.name}
+                loading="lazy"
+                className="w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-110"
+              />
+              <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-espresso via-espresso/60 to-transparent" />
+              <span className="absolute top-4 left-4 inline-block px-3 py-1 rounded-full bg-espresso/70 backdrop-blur-sm border border-gold/30 font-jost text-gold text-[9.5px] tracking-[0.3em] uppercase">
                 {d.origin}
-              </p>
+              </span>
+            </div>
+            <div className="px-6 pt-5 pb-6 flex flex-col gap-3 text-cream h-[200px]">
               <h3 className="font-fell italic text-cream text-[22px] leading-snug">
                 {d.name}
               </h3>
-              <div className="mt-auto flex items-center justify-between pt-4 border-t border-gold/20">
-                <span className="font-jost text-[10px] tracking-[0.3em] uppercase text-cream/60">
-                  Tap to read
+              <p className="font-cormorant text-cream/60 text-[15px] leading-snug line-clamp-2 italic">
+                {d.story.split(".")[0]}.
+              </p>
+              <div className="mt-auto flex items-center justify-between pt-3 border-t border-gold/20">
+                <span className="font-jost text-[10px] tracking-[0.3em] uppercase text-cream/60 group-hover:text-gold transition-colors">
+                  Read the story →
                 </span>
                 <span className="font-jost text-[18px] text-gold">{d.price}</span>
               </div>

@@ -1,67 +1,8 @@
-import { useRef, useState } from "react";
-import * as THREE from "three";
-import { useFrame } from "@react-three/fiber";
 import { motion } from "framer-motion";
-import Scene3D from "@/components/Scene3D";
 import RomanNumeral from "@/components/shared/RomanNumeral";
-
-function FloatingBook({ hovered }: { hovered: boolean }) {
-  const groupRef = useRef<THREE.Group>(null);
-  const coverRef = useRef<THREE.Mesh>(null);
-
-  useFrame((state, dt) => {
-    if (!groupRef.current) return;
-    const t = state.clock.elapsedTime;
-    groupRef.current.position.y = Math.sin(t * 0.8) * 0.08;
-    // Gentle oscillation so cover stays mostly facing the viewer
-    groupRef.current.rotation.y = -0.25 + Math.sin(t * 0.45) * 0.18;
-    groupRef.current.rotation.x = 0.12 + Math.sin(t * 0.6) * 0.04;
-    if (coverRef.current) {
-      const target = hovered ? -1.2 : 0;
-      coverRef.current.rotation.y += (target - coverRef.current.rotation.y) * 0.08;
-    }
-  });
-
-  return (
-    <group ref={groupRef} scale={1.15}>
-      {/* Pages (interior block) */}
-      <mesh position={[0, 0, 0]}>
-        <boxGeometry args={[1.6, 2.2, 0.4]} />
-        <meshStandardMaterial color="#F4E8C8" roughness={0.95} />
-      </mesh>
-      {/* Back cover */}
-      <mesh position={[0, 0, -0.22]}>
-        <boxGeometry args={[1.72, 2.32, 0.08]} />
-        <meshStandardMaterial color="#7A4626" roughness={0.7} />
-      </mesh>
-      {/* Spine */}
-      <mesh position={[-0.86, 0, 0]}>
-        <boxGeometry args={[0.06, 2.32, 0.5]} />
-        <meshStandardMaterial color="#5C3220" roughness={0.7} />
-      </mesh>
-      {/* Front cover — rotates open from spine */}
-      <group position={[-0.86, 0, 0.21]}>
-        <mesh ref={coverRef} position={[0.86, 0, 0]}>
-          <boxGeometry args={[1.72, 2.32, 0.08]} />
-          <meshStandardMaterial color="#8B5530" roughness={0.65} />
-        </mesh>
-        {/* Decorative emblem on front (moves with cover) */}
-        <mesh position={[0.86, 0.55, 0.045]}>
-          <planeGeometry args={[1.0, 0.3]} />
-          <meshStandardMaterial color="#C9953C" roughness={0.3} metalness={0.7} />
-        </mesh>
-        <mesh position={[0.86, -0.2, 0.045]}>
-          <ringGeometry args={[0.42, 0.46, 32]} />
-          <meshStandardMaterial color="#C9953C" roughness={0.3} metalness={0.7} side={THREE.DoubleSide} />
-        </mesh>
-      </group>
-    </group>
-  );
-}
+import { storyBookPhoto } from "@/data/photos";
 
 export default function Story() {
-  const [hovered, setHovered] = useState(false);
-
   return (
     <section
       id="story"
@@ -92,7 +33,10 @@ export default function Story() {
             &ldquo;Every dish is a letter home.&rdquo;
           </p>
 
-          <div className="mt-8 space-y-5 font-cormorant text-espresso/85 text-[18px] md:text-[19px] leading-[1.7]" style={{ fontWeight: 400 }}>
+          <div
+            className="mt-8 space-y-5 font-cormorant text-espresso/85 text-[18px] md:text-[19px] leading-[1.7]"
+            style={{ fontWeight: 400 }}
+          >
             <p>
               In the autumn of 1987, Rosa Ferretti opened a narrow door on Via Montenapoleone with
               nine tables, a wood-fired oven and a wedding gift from her mother — a leather-bound
@@ -118,22 +62,20 @@ export default function Story() {
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
           className="relative flex flex-col items-center justify-center"
+          data-testid="story-book"
         >
-          <div
-            className="w-full max-w-[380px] h-[320px] relative"
-            onMouseEnter={() => setHovered(true)}
-            onMouseLeave={() => setHovered(false)}
-            data-testid="story-book"
-          >
-            <Scene3D camera={{ position: [0, 0, 5.5], fov: 38 }} frameloop="always" fallbackColor="#F9F4EC">
-              <ambientLight intensity={0.9} />
-              <directionalLight position={[3, 4, 3]} intensity={1.2} color="#FFE8C0" />
-              <directionalLight position={[-3, 3, 2]} intensity={0.7} color="#FFF8EE" />
-              <pointLight position={[0, 0, 3]} intensity={0.6} color="#FFD89A" />
-              <FloatingBook hovered={hovered} />
-            </Scene3D>
+          <div className="relative w-full max-w-[480px]">
+            <div className="absolute -inset-3 border border-gold/30 rounded-sm pointer-events-none" />
+            <div className="overflow-hidden rounded-sm">
+              <img
+                src={storyBookPhoto}
+                alt="Our family recipe book — est. 1987"
+                loading="lazy"
+                className="w-full h-auto object-cover sepia-soft transition-transform duration-[1200ms] hover:scale-[1.04]"
+              />
+            </div>
           </div>
-          <p className="font-fell italic text-espresso/55 mt-4 text-[15px]">
+          <p className="font-fell italic text-espresso/55 mt-6 text-[15px] text-center">
             Our family recipe book — Est. 1987
           </p>
         </motion.div>
@@ -142,7 +84,10 @@ export default function Story() {
       <div className="mt-24 md:mt-28 overflow-hidden border-y border-gold/25 py-4">
         <div className="flex whitespace-nowrap animate-marquee-x">
           {Array.from({ length: 2 }).map((_, k) => (
-            <div key={k} className="flex shrink-0 items-center gap-12 pr-12 font-jost text-gold text-[11px] tracking-[0.4em] uppercase">
+            <div
+              key={k}
+              className="flex shrink-0 items-center gap-12 pr-12 font-jost text-gold text-[11px] tracking-[0.4em] uppercase"
+            >
               {[
                 "Handmade Pasta",
                 "Wood-Fired Oven",

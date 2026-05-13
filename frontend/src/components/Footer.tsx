@@ -61,7 +61,7 @@ export default function Footer() {
       <div className="border-t border-gold/20">
         <div className="max-w-[1280px] mx-auto px-6 md:px-12 py-5 flex flex-col md:flex-row items-center justify-between gap-3">
           <span className="font-jost text-espresso/55 text-[11px] tracking-wide">
-            © 2024 La Tavola. All rights reserved.
+            © {new Date().getFullYear()} La Tavola. All rights reserved.
           </span>
           <span className="font-fell italic text-espresso/55 text-[13px]">
             Fatto con amore a Milano

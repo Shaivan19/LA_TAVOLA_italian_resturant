@@ -1,55 +1,6 @@
-import { useRef } from "react";
-import * as THREE from "three";
-import { useFrame } from "@react-three/fiber";
 import { motion } from "framer-motion";
-import Scene3D from "@/components/Scene3D";
 import Laurel from "@/components/shared/Laurel";
 import { chefPhotos } from "@/data/photos";
-
-function ChefBust() {
-  const g = useRef<THREE.Group>(null);
-  useFrame((state) => {
-    if (g.current) g.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.6) * 0.26;
-  });
-  return (
-    <group ref={g} position={[0, -0.7, 0]} scale={1.3}>
-      {/* Shoulders / chef coat */}
-      <mesh position={[0, 0.2, 0]}>
-        <cylinderGeometry args={[0.95, 1.15, 0.6, 32]} />
-        <meshStandardMaterial color="#F5F0E8" roughness={0.85} />
-      </mesh>
-      {/* V cut on coat (button row) */}
-      <mesh position={[0, 0.25, 0.95]}>
-        <boxGeometry args={[0.05, 0.5, 0.02]} />
-        <meshStandardMaterial color="#1C1208" roughness={0.7} />
-      </mesh>
-      {/* Collar */}
-      <mesh position={[0, 0.55, 0]}>
-        <cylinderGeometry args={[0.5, 0.55, 0.15, 32]} />
-        <meshStandardMaterial color="#1C1208" roughness={0.8} />
-      </mesh>
-      {/* Neck */}
-      <mesh position={[0, 0.72, 0]}>
-        <cylinderGeometry args={[0.24, 0.28, 0.28, 24]} />
-        <meshStandardMaterial color="#D08A6E" roughness={0.6} />
-      </mesh>
-      {/* Head */}
-      <mesh position={[0, 1.16, 0]}>
-        <sphereGeometry args={[0.48, 32, 32]} />
-        <meshStandardMaterial color="#D08A6E" roughness={0.6} />
-      </mesh>
-      {/* Chef hat */}
-      <mesh position={[0, 1.62, 0]}>
-        <cylinderGeometry args={[0.42, 0.42, 0.32, 32]} />
-        <meshStandardMaterial color="#FFFFFF" roughness={0.9} />
-      </mesh>
-      <mesh position={[0, 1.85, 0]}>
-        <sphereGeometry args={[0.5, 32, 24]} />
-        <meshStandardMaterial color="#FFFFFF" roughness={0.95} />
-      </mesh>
-    </group>
-  );
-}
 
 const chefs = [
   {
@@ -80,7 +31,7 @@ export default function Chefs() {
     <section
       id="chefs"
       data-testid="chefs-section"
-      className="relative w-full bg-parchment py-24 md:py-36 overflow-hidden"
+      className="relative w-full bg-parchment py-24 md:py-32 overflow-hidden"
     >
       <div className="max-w-[1320px] mx-auto px-6 md:px-12">
         <motion.div
@@ -109,7 +60,7 @@ export default function Chefs() {
           </p>
         </motion.div>
 
-        <div className="mt-16 md:mt-20 grid md:grid-cols-3 gap-8 md:gap-10">
+        <div className="mt-14 md:mt-20 grid md:grid-cols-3 gap-7 md:gap-9">
           {chefs.map((c, i) => (
             <motion.article
               key={c.key}
@@ -117,42 +68,36 @@ export default function Chefs() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.8, delay: i * 0.15, ease: [0.22, 1, 0.36, 1] }}
-              className="bg-parchment border border-gold/30 rounded-2xl overflow-hidden flex flex-col"
+              className="group relative bg-cream border border-gold/25 rounded-sm overflow-hidden flex flex-col hover:border-gold transition-colors duration-500"
               data-testid={`chef-card-${c.key}`}
             >
-              <div className="w-full h-[220px] bg-cream">
-                <Scene3D
-                  camera={{ position: [0, 0.5, 4.0], fov: 42 }}
-                  frameloop="always"
-                  fallbackColor="#FFF8EE"
-                >
-                  <ambientLight intensity={0.7} color="#FFF0D0" />
-                  <directionalLight position={[-2, 4, 3]} intensity={1.3} color="#FFE6C0" />
-                  <directionalLight position={[3, 2, 2]} intensity={0.7} color="#FFD89A" />
-                  <ChefBust />
-                </Scene3D>
+              <div className="relative w-full aspect-[3/4] overflow-hidden bg-espresso">
+                <img
+                  src={chefPhotos[c.key]}
+                  alt={c.name}
+                  loading="lazy"
+                  className="w-full h-full object-cover transition-transform duration-[1500ms] group-hover:scale-[1.06] sepia-soft"
+                />
+                <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-espresso/85 via-espresso/30 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 p-6 text-cream">
+                  <p className="font-jost text-gold text-[10px] tracking-[0.4em] uppercase mb-2">
+                    {c.title}
+                  </p>
+                  <h3
+                    className="font-cormorant italic"
+                    style={{ fontSize: "clamp(26px, 2vw, 30px)", lineHeight: 1.05, fontWeight: 500 }}
+                  >
+                    {c.name}
+                  </h3>
+                </div>
               </div>
 
-              <div className="p-6 flex flex-col gap-3">
-                <h3 className="font-cormorant text-espresso text-[24px] leading-tight" style={{ fontWeight: 600 }}>
-                  {c.name}
-                </h3>
-                <p className="font-jost text-gold text-[10.5px] tracking-[0.35em] uppercase">
-                  {c.title}
-                </p>
-                <div className="w-10 h-px bg-gold/40 my-1" />
-                <p className="font-fell italic text-espresso/75 text-[17px] leading-snug">
+              <div className="p-6 md:p-7 flex flex-col gap-3 flex-1">
+                <p className="font-fell italic text-espresso/85 text-[18px] leading-snug">
                   &ldquo;{c.quote}&rdquo;
                 </p>
-                <div className="mt-4 aspect-[16/10] overflow-hidden rounded-lg">
-                  <img
-                    src={chefPhotos[c.key]}
-                    alt={c.name}
-                    loading="lazy"
-                    className="w-full h-full object-cover sepia-soft"
-                  />
-                </div>
-                <p className="font-cormorant text-espresso/70 text-[15px] leading-relaxed mt-1">
+                <div className="w-10 h-px bg-gold/40 my-1" />
+                <p className="font-cormorant text-espresso/70 text-[15px] leading-relaxed">
                   {c.bio}
                 </p>
               </div>

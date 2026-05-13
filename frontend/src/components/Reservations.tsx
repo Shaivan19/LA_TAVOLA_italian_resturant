@@ -236,7 +236,6 @@ function Field({
         onChange={(e) => onChange(e.target.value)}
         className="field-underline"
         data-testid={testid}
-        required={type !== "date" ? false : false}
       />
     </div>
   );

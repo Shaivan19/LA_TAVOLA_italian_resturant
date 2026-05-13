@@ -6,36 +6,67 @@ import { ChevronDown } from "lucide-react";
 import Scene3D from "@/components/Scene3D";
 
 function GoldenKnot() {
-  const ref = useRef<THREE.Mesh>(null);
+  const ringRef = useRef<THREE.Mesh>(null);
+  const innerRef = useRef<THREE.Mesh>(null);
+  const groupRef = useRef<THREE.Group>(null);
   const target = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
       const nx = (e.clientX / window.innerWidth) * 2 - 1;
       const ny = (e.clientY / window.innerHeight) * 2 - 1;
-      target.current.x = ny * 0.3;
-      target.current.y = nx * 0.3;
+      target.current.x = ny * 0.18;
+      target.current.y = nx * 0.18;
     };
     window.addEventListener("mousemove", onMove);
     return () => window.removeEventListener("mousemove", onMove);
   }, []);
 
-  useFrame((_, dt) => {
-    if (!ref.current) return;
-    ref.current.rotation.y += dt * 0.18;
-    ref.current.rotation.x += (target.current.x - ref.current.rotation.x) * 0.05;
-    ref.current.rotation.z += (target.current.y - ref.current.rotation.z) * 0.05;
+  useFrame((state, dt) => {
+    if (groupRef.current) {
+      // Subtle parallax based on mouse
+      groupRef.current.rotation.x += (target.current.x - groupRef.current.rotation.x) * 0.05;
+      groupRef.current.rotation.y += (target.current.y - groupRef.current.rotation.y) * 0.05;
+      // Gentle breathing
+      const s = 1 + Math.sin(state.clock.elapsedTime * 0.6) * 0.025;
+      groupRef.current.scale.setScalar(s);
+    }
+    if (ringRef.current) ringRef.current.rotation.z += dt * 0.18;
+    if (innerRef.current) innerRef.current.rotation.z -= dt * 0.32;
   });
 
   return (
-    <mesh ref={ref} scale={1.4}>
-      <torusKnotGeometry args={[1, 0.32, 200, 32]} />
-      <meshStandardMaterial color="#C9953C" roughness={0.35} metalness={0.45} />
-    </mesh>
+    <group ref={groupRef}>
+      {/* Outer ornate ring — facing camera */}
+      <mesh ref={ringRef}>
+        <torusGeometry args={[1.55, 0.08, 18, 128]} />
+        <meshStandardMaterial color="#C9953C" roughness={0.32} metalness={0.55} />
+      </mesh>
+      {/* Decorative outer rim */}
+      <mesh>
+        <torusGeometry args={[1.75, 0.01, 8, 96]} />
+        <meshStandardMaterial color="#E8B65A" roughness={0.4} metalness={0.5} />
+      </mesh>
+      {/* Inner ring */}
+      <mesh ref={innerRef}>
+        <torusGeometry args={[1.0, 0.04, 14, 96]} />
+        <meshStandardMaterial color="#E8B65A" roughness={0.3} metalness={0.6} />
+      </mesh>
+      {/* Center monogram disk */}
+      <mesh position={[0, 0, -0.05]}>
+        <circleGeometry args={[0.42, 64]} />
+        <meshStandardMaterial color="#1C1208" roughness={0.85} />
+      </mesh>
+      {/* Center sparkle dot */}
+      <mesh position={[0, 0, 0]}>
+        <sphereGeometry args={[0.06, 16, 16]} />
+        <meshStandardMaterial color="#FFD89A" emissive="#FFA040" emissiveIntensity={1.8} />
+      </mesh>
+    </group>
   );
 }
 
-function FlourParticles({ count = 300 }: { count?: number }) {
+function FlourParticles({ count = 180 }: { count?: number }) {
   const ref = useRef<THREE.Points>(null);
   const { positions, speeds } = useMemo(() => {
     const positions = new Float32Array(count * 3);
@@ -88,12 +119,13 @@ export default function Hero() {
           lazy={false}
         >
           <color attach="background" args={["#0D0905"]} />
-          <fog attach="fog" args={["#1C1208", 8, 20]} />
-          <ambientLight intensity={0.15} />
-          <spotLight position={[-6, 6, 4]} angle={0.5} penumbra={0.7} intensity={1.6} color="#FFA040" />
-          <spotLight position={[6, 6, 4]} angle={0.5} penumbra={0.7} intensity={1.4} color="#FFD080" />
+          <fog attach="fog" args={["#1C1208", 8, 22]} />
+          <ambientLight intensity={0.35} />
+          <spotLight position={[-6, 6, 4]} angle={0.5} penumbra={0.7} intensity={1.8} color="#FFA040" />
+          <spotLight position={[6, 6, 4]} angle={0.5} penumbra={0.7} intensity={1.6} color="#FFD080" />
+          <pointLight position={[0, 0, 4]} intensity={1.3} color="#FFD89A" />
           <GoldenKnot />
-          <FlourParticles count={300} />
+          <FlourParticles count={180} />
         </Scene3D>
       </div>
 

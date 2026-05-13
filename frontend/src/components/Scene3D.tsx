@@ -43,17 +43,29 @@ export default function Scene3D({
     <div
       ref={wrapRef}
       className={className}
-      style={{ position: "relative", width: "100%", height: "100%", background: fallbackColor }}
+      style={{
+        position: "relative",
+        width: "100%",
+        height: "100%",
+        background: fallbackColor,
+      }}
     >
-      <Suspense
-        fallback={
-          <div
-            style={{ position: "absolute", inset: 0, background: fallbackColor }}
-          />
-        }
-      >
-        {inView && (
+      {!inView && (
+        <div
+          style={{ position: "absolute", inset: 0, background: fallbackColor }}
+          aria-hidden
+        />
+      )}
+      {inView && (
+        <Suspense
+          fallback={
+            <div
+              style={{ position: "absolute", inset: 0, background: fallbackColor }}
+            />
+          }
+        >
           <Canvas
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
             dpr={dpr}
             camera={camera}
             frameloop={frameloop}
@@ -61,8 +73,8 @@ export default function Scene3D({
           >
             {children}
           </Canvas>
-        )}
-      </Suspense>
+        </Suspense>
+      )}
     </div>
   );
 }

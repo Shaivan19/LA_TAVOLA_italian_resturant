@@ -16,13 +16,13 @@ export const dishPhotos: Record<string, string[]> = {
     U("1473093295043-cdd812d0e601", 600, 450),
   ],
   lasagna: [
-    U("1619895092538-128f4d5d8cd0", 600, 450),
     U("1574894709920-11b28e7367e3", 600, 450),
+    U("1619895092538-128f4d5d8cd0", 600, 450),
     U("1556761223-4c4282c73f77", 600, 450),
   ],
   risotto: [
-    U("1633964913295-ceb43826a07f", 600, 450),
     U("1476124369491-e7addf5db371", 600, 450),
+    U("1633964913295-ceb43826a07f", 600, 450),
     U("1565958011703-44f9829ba187", 600, 450),
   ],
   ossobuco: [
@@ -87,7 +87,11 @@ export const ambianceStrip: string[] = [
 ];
 
 export const chefPhotos: Record<string, string> = {
-  marco: U("1577219491135-ce391730fb2c", 560, 360),
-  giulia: U("1542010589005-d1eacc3918f2", 560, 360),
-  lorenzo: U("1568438350562-2cae6d394ad0", 560, 360),
+  marco: U("1577219491135-ce391730fb2c", 720, 900),
+  giulia: U("1542010589005-d1eacc3918f2", 720, 900),
+  lorenzo: U("1556910103-1c02745aae4d", 720, 900),
 };
+
+export const storyBookPhoto: string = U("1457369804613-52c61a468e7d", 760, 640);
+
+export const ambienteHeroPhoto: string = U("1517248135467-4c7edcad34c4", 1600, 900);
