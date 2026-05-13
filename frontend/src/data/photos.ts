@@ -41,9 +41,9 @@ export const dishPhotos: Record<string, string[]> = {
     U("1517433367423-c7e5b0f35086", 600, 450),
   ],
   gnocchi: [
-    U("1587740908075-9e245311c1cb", 600, 450),
-    U("1551892374-ecf8754cf8b0", 600, 450),
-    U("1521389508051-d7ffb5dc8d2f", 600, 450),
+    U("1546069901-ba9599a7e63c", 600, 450),
+    U("1473093295043-cdd812d0e601", 600, 450),
+    U("1551183053-bf91a1d81141", 600, 450),
   ],
   bistecca: [
     U("1558030006-450675393462", 600, 450),
@@ -51,9 +51,9 @@ export const dishPhotos: Record<string, string[]> = {
     U("1504674900247-0877df9cc836", 600, 450),
   ],
   parmigiana: [
-    U("1625944525200-3e8da4f8e1ec", 600, 450),
     U("1574894709920-11b28e7367e3", 600, 450),
-    U("1571197119282-7c4b7a45ac9d", 600, 450),
+    U("1546069901-ba9599a7e63c", 600, 450),
+    U("1551183053-bf91a1d81141", 600, 450),
   ],
 };
 
@@ -95,3 +95,6 @@ export const chefPhotos: Record<string, string> = {
 export const storyBookPhoto: string = U("1457369804613-52c61a468e7d", 760, 640);
 
 export const ambienteHeroPhoto: string = U("1517248135467-4c7edcad34c4", 1600, 900);
+
+// Guaranteed-loading fallback if any photo above 404s.
+export const fallbackFoodPhoto: string = U("1473093295043-cdd812d0e601", 600, 450);

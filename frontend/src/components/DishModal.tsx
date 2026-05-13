@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { type Dish } from "@/data/dishes";
-import { dishPhotos } from "@/data/photos";
+import { dishPhotos, fallbackFoodPhoto } from "@/data/photos";
 import { toast } from "sonner";
 
 interface Props {
@@ -72,6 +72,10 @@ export default function DishModal({ dish, onClose }: Props) {
                     src={src}
                     alt={`${dish.name} ${i + 1}`}
                     loading="lazy"
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      if (img.src !== fallbackFoodPhoto) img.src = fallbackFoodPhoto;
+                    }}
                     className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
                   />
                 </div>

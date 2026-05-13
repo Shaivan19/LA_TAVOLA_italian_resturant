@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import WavyDivider from "@/components/shared/WavyDivider";
 import { dishes, type Dish } from "@/data/dishes";
-import { dishPhotos } from "@/data/photos";
+import { dishPhotos, fallbackFoodPhoto } from "@/data/photos";
 import DishModal from "@/components/DishModal";
 
 export default function Menu() {
@@ -87,6 +87,10 @@ export default function Menu() {
                 src={dishPhotos[d.id][0]}
                 alt={d.name}
                 loading="lazy"
+                onError={(e) => {
+                  const img = e.currentTarget;
+                  if (img.src !== fallbackFoodPhoto) img.src = fallbackFoodPhoto;
+                }}
                 className="w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-110"
               />
               <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-espresso via-espresso/60 to-transparent" />
